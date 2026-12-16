@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPC Fixed Pairs Americano</title>
+<style>
+  :root{
+    --bg:#0A1628; --panel:#11213c; --panel2:#162035; --border:#24375c;
+    --accent:#00D4AA; --gold:#FFD36E; --text:#FFFFFF;
+    --muted:#8AA4C0; --rest:#5c7596; --loss:#415a7d;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%, #15335a 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow:hidden; height:100vh;
+  }
+  .wrap{display:flex;flex-direction:column;height:100vh;padding:clamp(10px,1.4vh,20px) clamp(12px,1.6vw,26px);gap:clamp(8px,1.2vh,16px)}
+
+  header{display:flex;align-items:center;gap:clamp(10px,1.5vw,22px)}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{width:clamp(44px,4vw,64px);height:clamp(44px,4vw,64px);border-radius:16px;flex:none;
+    background:linear-gradient(135deg,var(--accent),#0a9c84);display:grid;place-items:center;
+    font-weight:800;font-size:clamp(20px,2vw,30px);color:#04221d;box-shadow:var(--shadow)}
+  .titles{min-width:0}
+  .titles h1{font-size:clamp(18px,1.9vw,30px);font-weight:800;letter-spacing:.3px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+  .modebadge{font-size:.5em;font-weight:800;letter-spacing:1px;padding:4px 9px;border-radius:7px;border:1px solid var(--border);color:var(--muted);text-transform:uppercase}
+  body.display .modebadge{color:var(--gold);border-color:var(--gold)}
+  .titles .sub{color:var(--muted);font-size:clamp(11px,1vw,15px);font-weight:600;margin-top:2px}
+  .titles .sub b{color:var(--accent)}
+  .spacer{flex:1}
+  .clockbox{display:flex;align-items:center;gap:clamp(8px,1vw,16px)}
+  .roundpill{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:clamp(6px,.9vh,12px) clamp(12px,1.1vw,20px);text-align:center}
+  .roundpill .lab{color:var(--muted);font-size:clamp(9px,.8vw,12px);font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+  .roundpill .val{font-size:clamp(20px,2.4vw,40px);font-weight:800;line-height:1}
+  .roundpill .val small{font-size:.45em;color:var(--muted);font-weight:700}
+  .timer{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:clamp(6px,.9vh,12px) clamp(12px,1.1vw,18px);display:flex;flex-direction:column;align-items:center;min-width:clamp(120px,10vw,170px)}
+  .timer .lab{color:var(--muted);font-size:clamp(9px,.8vw,12px);font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+  .timer .t{font-variant-numeric:tabular-nums;font-size:clamp(26px,3vw,50px);font-weight:800;line-height:1;letter-spacing:1px}
+  .timer.run .t{color:var(--accent)}
+  .timer.done .t{color:#ff7a7a;animation:flash 1s steps(2,start) infinite}
+  @keyframes flash{50%{opacity:.3}}
+  .tbtns{display:flex;gap:6px;margin-top:6px}
+  .tbtns button{font-size:clamp(10px,.85vw,13px)}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--panel2);color:var(--text);
+    border-radius:10px;padding:8px 12px;font-weight:700;font-size:clamp(11px,.9vw,14px);transition:.15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);color:#04221d;border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.08);color:#04221d}
+  button.ghost{background:transparent}
+
+  .main{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(10px,1.2vw,18px);min-height:0}
+  .card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--border);
+    border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .card h2{font-size:clamp(13px,1.1vw,18px);font-weight:800;letter-spacing:.5px;padding:clamp(10px,1.3vh,16px) clamp(14px,1.2vw,22px);
+    display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);text-transform:uppercase}
+  .card h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .card .body{flex:1;overflow:auto;min-height:0}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font-size:clamp(9px,.82vw,13px);
+    font-weight:800;letter-spacing:.8px;text-transform:uppercase;text-align:center;padding:clamp(6px,.9vh,11px) 4px;border-bottom:1px solid var(--border);z-index:2}
+  thead th.l{text-align:left;padding-left:clamp(10px,1vw,18px)}
+  tbody td{padding:clamp(6px,1vh,13px) 4px;text-align:center;font-size:clamp(13px,1.25vw,21px);font-weight:700;border-bottom:1px solid rgba(255,255,255,.05)}
+  tbody td.l{text-align:left;padding-left:clamp(10px,1vw,18px)}
+  tbody tr:last-child td{border-bottom:none}
+  .pos{width:clamp(30px,3vw,54px);color:var(--muted);font-weight:800}
+  .pair-cell{display:flex;flex-direction:column;gap:1px}
+  .pair-cell .pname{font-size:clamp(13px,1.3vw,22px);font-weight:800}
+  .pair-cell .players{font-size:clamp(10px,.92vw,14px);color:var(--muted);font-weight:600}
+  .col-won{color:var(--accent)}
+  .col-gw{color:#cfe}
+  tbody tr.rank1 td{background:linear-gradient(90deg,rgba(255,211,110,.16),transparent)}
+  tbody tr.rank1 .pos{color:var(--gold)}
+  tbody tr.rank1 .pname{color:var(--gold)}
+  tbody tr.rank2 .pos,tbody tr.rank3 .pos{color:#dfe8f3}
+  .medal{font-size:.85em;margin-right:4px}
+
+  .tabs{display:flex;gap:6px;padding:10px clamp(12px,1vw,18px) 0}
+  .tab{flex:1;text-align:center;padding:9px 6px;border-radius:10px 10px 0 0;background:transparent;border:1px solid transparent;
+    color:var(--muted);font-weight:800;font-size:clamp(10px,.9vw,14px);letter-spacing:.4px;text-transform:uppercase;cursor:pointer}
+  .tab.active{color:var(--accent);background:var(--panel2);border-color:var(--border);border-bottom-color:var(--panel2)}
+  .tabbody{flex:1;overflow:auto;padding:clamp(10px,1.3vh,16px)}
+
+  .courts{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px)}
+  .court{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:clamp(10px,1.3vh,16px) clamp(12px,1vw,18px)}
+  .court .chd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .court .cname{color:var(--accent);font-weight:800;font-size:clamp(11px,1vw,15px);letter-spacing:1px;text-transform:uppercase}
+  .court .cscore{font-weight:800;font-size:clamp(14px,1.4vw,24px);font-variant-numeric:tabular-nums}
+  .court .cscore.pending{color:var(--muted);font-size:clamp(10px,.9vw,13px);font-weight:700;letter-spacing:.5px}
+  .matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  .side{display:flex;flex-direction:column}
+  .side.right{text-align:right;align-items:flex-end}
+  .side .pname{font-weight:800;font-size:clamp(13px,1.2vw,20px)}
+  .side .players{color:var(--muted);font-size:clamp(9px,.85vw,13px);font-weight:600}
+  .side.winner .pname{color:var(--accent)}
+  .vs{color:var(--muted);font-weight:800;font-size:clamp(11px,1vw,15px)}
+  .restrow{margin-top:clamp(8px,1.1vh,14px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .restrow .lab{color:var(--muted);font-size:clamp(10px,.85vw,13px);font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+  .chip{background:rgba(92,117,150,.18);border:1px solid var(--border);color:var(--rest);border-radius:999px;
+    padding:5px 12px;font-weight:700;font-size:clamp(10px,.9vw,14px)}
+
+  .rnd{margin-bottom:clamp(8px,1vh,14px)}
+  .rnd .rtitle{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .rnd .rtitle .rn{font-weight:800;font-size:clamp(11px,1vw,15px);color:var(--accent);letter-spacing:.5px}
+  .rnd .rtitle .done{font-size:clamp(9px,.8vw,12px);color:var(--muted);font-weight:700}
+  .rnd.cur .rtitle .rn{color:var(--gold)}
+  .mini{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:clamp(11px,1vw,15px);padding:4px 0}
+  .mini .c{color:var(--muted);font-weight:800;font-size:clamp(9px,.8vw,12px);white-space:nowrap}
+  .mini .m{font-weight:700}
+  .mini .sc{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .mini .sc.has{color:var(--accent)}
+
+  .roster{display:grid;grid-template-columns:1fr 1fr;gap:clamp(7px,.9vh,12px)}
+  .pcard{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:clamp(8px,1vh,13px) clamp(10px,.9vw,15px);display:flex;align-items:center;gap:10px}
+  .pcard .num{width:clamp(26px,2.4vw,38px);height:clamp(26px,2.4vw,38px);flex:none;border-radius:9px;background:var(--panel);
+    border:1px solid var(--border);display:grid;place-items:center;font-weight:800;color:var(--accent);font-size:clamp(12px,1.1vw,18px)}
+  .pcard .pn{font-weight:800;font-size:clamp(12px,1.1vw,17px);line-height:1.15}
+  .pcard .pp{color:var(--muted);font-size:clamp(10px,.85vw,13px);font-weight:600}
+
+  footer{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:clamp(10px,.85vw,13px);font-weight:600}
+  footer .spacer{flex:1}
+  .conn{display:flex;align-items:center;gap:7px;font-weight:700}
+  .conn .d{width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 rgba(0,212,170,.5)}
+  .conn.ok{color:var(--accent)} .conn.ok .d{background:var(--accent);animation:pulse 2s infinite}
+  .conn.bad{color:#ff8a8a} .conn.bad .d{background:#ff8a8a}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,212,170,.5)}70%{box-shadow:0 0 0 7px rgba(0,212,170,0)}100%{box-shadow:0 0 0 0 rgba(0,212,170,0)}}
+
+  body.display #openDrawer,body.display #prevRound,body.display #nextRound,body.display .tbtns,body.display #drawer,body.display #drawerBg{display:none !important}
+
+  .drawer-bg{position:fixed;inset:0;background:rgba(4,10,20,.6);backdrop-filter:blur(3px);display:none;z-index:40}
+  .drawer-bg.open{display:block}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:min(440px,92vw);background:var(--panel);
+    border-left:1px solid var(--border);box-shadow:-20px 0 60px rgba(0,0,0,.5);transform:translateX(100%);
+    transition:transform .25s ease;z-index:41;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border)}
+  .drawer .dh h3{font-size:18px;font-weight:800}
+  .drawer .dbody{flex:1;overflow:auto;padding:18px 20px}
+  .rndnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .rndnav .rl{font-weight:800;font-size:17px}
+  .rndnav .rl span{color:var(--accent)}
+  .entry{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .entry .ec{color:var(--accent);font-weight:800;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .erow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+  .erow:last-child{margin-bottom:0}
+  .erow .en{font-weight:800;font-size:15px;flex:1;min-width:0}
+  .erow .en small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+  .stepper{display:flex;align-items:center;gap:8px;flex:none}
+  .stepper button{width:38px;height:38px;padding:0;font-size:22px;border-radius:9px;line-height:1}
+  .stepper .num{width:46px;text-align:center;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+  .entry .erest{color:var(--rest);font-weight:700;font-size:13px;text-align:center;padding:6px}
+  .drawer .df{padding:16px 20px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+  .hint{color:var(--muted);font-size:12px;font-weight:600;line-height:1.4}
+  .settings{margin-top:18px;border-top:1px dashed var(--border);padding-top:16px}
+  .settings label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-weight:700;font-size:14px;color:var(--muted)}
+  .settings input{width:72px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px;font-size:15px;font-weight:700;text-align:center}
+  .danger{color:#ff8a8a;border-color:#5a2b2b}
+  .danger:hover{border-color:#ff8a8a;color:#ff8a8a}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--accent);
+    color:#04221d;padding:12px 22px;border-radius:12px;font-weight:800;z-index:50;transition:.25s;box-shadow:var(--shadow);pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:900px){.main{grid-template-columns:1fr;grid-auto-rows:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">BPC</div>
+      <div class="titles">
+        <h1>Fixed Pairs Americano <span class="modebadge" id="modeBadge">Control</span></h1>
+        <div class="sub">Brentwood Padel Club · <b>Monday 21 December 2026</b> · 3 courts</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="clockbox">
+      <div class="roundpill"><div class="lab">Round</div><div class="val"><span id="curRound">1</span><small>/12</small></div></div>
+      <div class="timer" id="timer">
+        <div class="lab">Match clock</div>
+        <div class="t" id="tDisplay">12:00</div>
+        <div class="tbtns">
+          <button id="tStart" class="ghost">Start</button>
+          <button id="tReset" class="ghost">Reset</button>
+        </div>
+      </div>
+      <button class="primary" id="openDrawer" style="padding:14px 18px;font-size:clamp(12px,1vw,16px)">＋ Enter&nbsp;scores</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="card">
+      <h2><span class="dot"></span> Standings &nbsp;<span style="color:var(--muted);font-weight:600;text-transform:none;font-size:.7em">ranked by matches won, then games won</span></h2>
+      <div class="body">
+        <table id="standings">
+          <thead>
+            <tr>
+              <th class="pos">#</th>
+              <th class="l">Pair</th>
+              <th>P</th>
+              <th class="col-won">Won</th>
+              <th>Drew</th>
+              <th>Lost</th>
+              <th class="col-gw">Games&nbsp;won</th>
+              <th>Games&nbsp;diff</th>
+            </tr>
+          </thead>
+          <tbody id="standBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-tab="round">This round</div>
+        <div class="tab" data-tab="all">All rounds</div>
+        <div class="tab" data-tab="pairs">Pairs</div>
+      </div>
+      <div class="tabbody" id="tabRound">
+        <div class="courts" id="roundCourts"></div>
+        <div class="restrow" id="roundRest"></div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button id="prevRound" class="ghost">◀ Prev round</button>
+          <div style="flex:1"></div>
+          <button id="nextRound" class="primary">Next round ▶</button>
+        </div>
+      </div>
+      <div class="tabbody" id="tabAll" style="display:none"></div>
+      <div class="tabbody" id="tabPairs" style="display:none"><div class="roster" id="roster"></div></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>36 matches · 12 rounds · every pair plays every other once</span>
+    <div class="spacer"></div>
+    <span class="conn" id="conn"><span class="d"></span><span id="connText">Connecting…</span></span>
+  </footer>
+</div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<div class="drawer" id="drawer">
+  <div class="dh">
+    <h3>Enter scores</h3>
+    <button class="ghost" id="closeDrawer">✕ Close</button>
+  </div>
+  <div class="dbody">
+    <div class="rndnav">
+      <button class="ghost" id="dPrev">◀</button>
+      <div class="rl">Round <span id="dRound">1</span> of 12</div>
+      <button class="ghost" id="dNext">▶</button>
+    </div>
+    <div id="entries"></div>
+    <p class="hint">Enter the games each pair won. Higher score wins the match; level scores count as a draw (½ a win each). The clubhouse screen updates instantly.</p>
+    <div class="settings">
+      <label>Match length (minutes) <input type="number" id="setMins" min="1" max="60" value="12"></label>
+      <p class="hint">Sets the match clock countdown. 12-minute matches + ~3-minute changeovers ≈ the full 3 hours over 12 rounds.</p>
+      <button class="danger ghost" id="resetAll" style="width:100%;margin-top:6px">Reset all scores</button>
+    </div>
+  </div>
+  <div class="df"><button class="primary" id="doneDrawer">Done</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ============== CONFIG ==============
+const SUPA_URL = "https://odrckirnjavfptlfygbo.supabase.co";
+const SUPA_KEY = "sb_publishable_qDl3zvgMnbZQRg3o1RejKg_diGS8Y3C";
+const CHANNEL   = "bpc-americano-2026-12-21-x7k2q";   // shared room name for both screens
+const DISPLAY   = new URLSearchParams(location.search).has("display"); // TV opens ...index.html?display
+
+// ============== DATA ==============
+const PAIRS = [
+  {id:1, players:["Keith Gilbert","Russ Murphy"]},
+  {id:2, players:["Lawrie Inman","Aaron White"]},
+  {id:3, players:["Mark Millard","Owen Wadsworth-Hill"]},
+  {id:4, players:["Jon Brooker","Terry Far"]},
+  {id:5, players:["Ron Beale","Jimmy Peters"]},
+  {id:6, players:["Ryan Jackson","Jack Woodford"]},
+  {id:7, players:["Pete Power","Wayne Rowell"]},
+  {id:8, players:["Malc Brasted","Ant Wadsworth-Hill"]},
+  {id:9, players:["Ben Whitney","Matt C"]},
+];
+const SCHEDULE = [
+  [[1,2],[3,8],[4,5]],[[6,7],[2,9],[1,3]],[[5,8],[4,6],[7,9]],[[2,3],[1,5],[4,8]],
+  [[6,9],[1,7],[2,5]],[[3,4],[7,8],[1,9]],[[2,6],[3,5],[8,9]],[[4,7],[1,6],[2,8]],
+  [[3,9],[5,7],[1,4]],[[6,8],[2,4],[5,9]],[[3,7],[1,8],[5,6]],[[4,9],[2,7],[3,6]],
+];
+const COURTS = ["Court 1","Court 2","Court 3"];
+const STORE_KEY = "bpc_americano_2026_12_21";
+
+// ============== STATE ==============
+let state = { results:{}, matchMins:12, currentRound:0, timer:{running:false,endsAt:null,remain:720,finished:false} };
+let drawerRound = 0;
+
+function load(){
+  try{ const r=localStorage.getItem(STORE_KEY); if(r){ const s=JSON.parse(r);
+    state.results=s.results||{}; state.matchMins=s.matchMins||12; state.currentRound=s.currentRound||0;
+    if(s.timer) state.timer=s.timer; else state.timer={running:false,endsAt:null,remain:state.matchMins*60,finished:false}; } }catch(e){}
+}
+function cacheLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+// save() = persist locally AND, if this is the control screen, push to the clubhouse screen
+function save(){ cacheLocal(); if(!DISPLAY) pushState(); }
+
+function pairById(id){ return PAIRS.find(p=>p.id===id); }
+function pairLabel(id){ const p=pairById(id); return p.players[0].split(" ")[0]+" & "+p.players[1].split(" ")[0]; }
+function keyFor(r,c){ return r+"-"+c; }
+
+// ============== STANDINGS ==============
+function computeStandings(){
+  const s={}; PAIRS.forEach(p=>{ s[p.id]={id:p.id,P:0,W:0,D:0,L:0,GF:0,GA:0}; });
+  SCHEDULE.forEach((round,r)=>{ round.forEach((m,c)=>{
+    const res=state.results[keyFor(r,c)]; if(!res) return;
+    const [a,b]=m, ga=res.a, gb=res.b;
+    s[a].P++; s[b].P++; s[a].GF+=ga; s[a].GA+=gb; s[b].GF+=gb; s[b].GA+=ga;
+    if(ga>gb){ s[a].W++; s[b].L++; } else if(gb>ga){ s[b].W++; s[a].L++; } else { s[a].D++; s[b].D++; }
+  }); });
+  const arr=Object.values(s);
+  arr.forEach(x=>{ x.pts=x.W+0.5*x.D; x.GD=x.GF-x.GA; });
+  arr.sort((x,y)=> y.pts-x.pts || y.GF-x.GF || y.GD-x.GD || x.id-y.id );
+  return arr;
+}
+function fmtWon(x){ const v=x.W+0.5*x.D; return Number.isInteger(v)?String(v):(Math.floor(v)+"½"); }
+
+function renderStandings(){
+  const arr=computeStandings(); const anyPlayed=arr.some(x=>x.P>0);
+  const tb=document.getElementById("standBody"); tb.innerHTML="";
+  arr.forEach((x,i)=>{
+    const p=pairById(x.id); const tr=document.createElement("tr");
+    if(anyPlayed && i<3) tr.className="rank"+(i+1);
+    const medal=(anyPlayed&&i===0)?'<span class="medal">🏆</span>':(anyPlayed&&i===1)?'<span class="medal">🥈</span>':(anyPlayed&&i===2)?'<span class="medal">🥉</span>':'';
+    tr.innerHTML='<td class="pos">'+(i+1)+'</td>'+
+      '<td class="l"><div class="pair-cell"><span class="pname">'+medal+'Pair '+x.id+'</span>'+
+      '<span class="players">'+p.players[0]+' & '+p.players[1]+'</span></div></td>'+
+      '<td>'+x.P+'</td><td class="col-won">'+fmtWon(x)+'</td><td>'+x.D+'</td><td>'+x.L+'</td>'+
+      '<td class="col-gw">'+x.GF+'</td><td>'+(x.GD>0?'+':'')+x.GD+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+// ============== CURRENT ROUND ==============
+function renderRound(){
+  const r=state.currentRound; document.getElementById("curRound").textContent=r+1;
+  const cont=document.getElementById("roundCourts"); cont.innerHTML=""; const playing=new Set();
+  SCHEDULE[r].forEach((m,c)=>{
+    m.forEach(id=>playing.add(id));
+    const res=state.results[keyFor(r,c)]; const [a,b]=m; const pa=pairById(a), pb=pairById(b);
+    let scoreHtml,aWin=false,bWin=false;
+    if(res){ aWin=res.a>res.b; bWin=res.b>res.a; scoreHtml='<span class="cscore">'+res.a+' – '+res.b+'</span>'; }
+    else scoreHtml='<span class="cscore pending">Not played</span>';
+    const div=document.createElement("div"); div.className="court";
+    div.innerHTML='<div class="chd"><span class="cname">'+COURTS[c]+'</span>'+scoreHtml+'</div>'+
+      '<div class="matchup"><div class="side'+(aWin?' winner':'')+'"><span class="pname">Pair '+a+'</span><span class="players">'+pa.players[0]+' & '+pa.players[1]+'</span></div>'+
+      '<div class="vs">v</div><div class="side right'+(bWin?' winner':'')+'"><span class="pname">Pair '+b+'</span><span class="players">'+pb.players[0]+' & '+pb.players[1]+'</span></div></div>';
+    cont.appendChild(div);
+  });
+  const rest=PAIRS.filter(p=>!playing.has(p.id));
+  document.getElementById("roundRest").innerHTML='<span class="lab">Resting</span>'+rest.map(p=>'<span class="chip">Pair '+p.id+' · '+pairLabel(p.id)+'</span>').join('');
+}
+function renderAll(){
+  const box=document.getElementById("tabAll"); box.innerHTML="";
+  SCHEDULE.forEach((round,r)=>{
+    const done=round.every((m,c)=>state.results[keyFor(r,c)]); const some=round.some((m,c)=>state.results[keyFor(r,c)]);
+    const div=document.createElement("div"); div.className="rnd"+(r===state.currentRound?" cur":""); let rows="";
+    round.forEach((m,c)=>{ const res=state.results[keyFor(r,c)]; const [a,b]=m;
+      const sc=res?('<span class="sc has">'+res.a+'–'+res.b+'</span>'):'<span class="sc">–</span>';
+      rows+='<div class="mini"><span class="c">'+COURTS[c].replace("Court ","C")+'</span><span class="m">'+pairLabel(a)+' <span style="color:var(--muted)">v</span> '+pairLabel(b)+'</span>'+sc+'</div>';
+    });
+    div.innerHTML='<div class="rtitle"><span class="rn">Round '+(r+1)+'</span><span class="done">'+(done?'✓ complete':(some?'in progress':''))+'</span></div>'+rows;
+    box.appendChild(div);
+  });
+}
+function renderRoster(){
+  const box=document.getElementById("roster"); box.innerHTML="";
+  PAIRS.forEach(p=>{ const d=document.createElement("div"); d.className="pcard";
+    d.innerHTML='<div class="num">'+p.id+'</div><div><div class="pn">'+p.players[0]+'</div><div class="pp">'+p.players[1]+'</div></div>'; box.appendChild(d); });
+}
+function renderAllViews(){ renderStandings(); renderRound(); renderAll(); }
+
+// ============== SCORE DRAWER (control only) ==============
+function renderEntries(){
+  drawerRound=Math.max(0,Math.min(11,drawerRound));
+  document.getElementById("dRound").textContent=drawerRound+1;
+  const box=document.getElementById("entries"); box.innerHTML="";
+  SCHEDULE[drawerRound].forEach((m,c)=>{
+    const [a,b]=m; const key=keyFor(drawerRound,c); const res=state.results[key]||{a:0,b:0};
+    const pa=pairById(a), pb=pairById(b); const e=document.createElement("div"); e.className="entry";
+    e.innerHTML='<div class="ec">'+COURTS[c]+'</div>'+
+      '<div class="erow"><div class="en">Pair '+a+'<small>'+pa.players[0]+' & '+pa.players[1]+'</small></div>'+
+      '<div class="stepper"><button data-k="'+key+'" data-s="a" data-d="-1">−</button><span class="num" id="n-'+key+'-a">'+res.a+'</span><button data-k="'+key+'" data-s="a" data-d="1">+</button></div></div>'+
+      '<div class="erow"><div class="en">Pair '+b+'<small>'+pb.players[0]+' & '+pb.players[1]+'</small></div>'+
+      '<div class="stepper"><button data-k="'+key+'" data-s="b" data-d="-1">−</button><span class="num" id="n-'+key+'-b">'+res.b+'</span><button data-k="'+key+'" data-s="b" data-d="1">+</button></div></div>';
+    box.appendChild(e);
+  });
+  const playing=new Set(); SCHEDULE[drawerRound].forEach(m=>m.forEach(id=>playing.add(id)));
+  const rest=PAIRS.filter(p=>!playing.has(p.id)).map(p=>pairLabel(p.id));
+  const note=document.createElement("div"); note.className="entry erest"; note.textContent="Resting this round: "+rest.join(", "); box.appendChild(note);
+  box.querySelectorAll("button[data-k]").forEach(btn=>{ btn.onclick=()=>{
+    const k=btn.dataset.k, side=btn.dataset.s, d=parseInt(btn.dataset.d,10);
+    const cur=state.results[k]||{a:0,b:0}; cur[side]=Math.max(0,(cur[side]||0)+d); state.results[k]=cur;
+    document.getElementById("n-"+k+"-"+side).textContent=cur[side]; save(); renderAllViews();
+  }; });
+}
+function openDrawer(){ drawerRound=state.currentRound; renderEntries();
+  document.getElementById("drawer").classList.add("open"); document.getElementById("drawerBg").classList.add("open"); }
+function closeDrawer(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerBg").classList.remove("open"); }
+
+// ============== TIMER (state-driven, syncs to TV) ==============
+function timerRemain(){ const t=state.timer;
+  if(t.running && t.endsAt) return Math.max(0, Math.round((t.endsAt-Date.now())/1000));
+  return (t.remain!=null)? t.remain : state.matchMins*60; }
+function fmtT(s){ const m=Math.floor(s/60), ss=s%60; return m+":"+String(ss).padStart(2,"0"); }
+function paintTimer(){
+  const rem=timerRemain(); document.getElementById("tDisplay").textContent=fmtT(rem);
+  const box=document.getElementById("timer");
+  box.classList.toggle("run", state.timer.running && rem>0);
+  box.classList.toggle("done", !!state.timer.finished);
+  document.getElementById("tStart").textContent = state.timer.running ? "Pause" : "Start";
+}
+function tToggle(){ // control only
+  const t=state.timer;
+  if(t.running){ state.timer={running:false,endsAt:null,remain:timerRemain(),finished:false}; }
+  else { let rem=timerRemain(); if(rem<=0||t.finished) rem=state.matchMins*60;
+    state.timer={running:true,endsAt:Date.now()+rem*1000,remain:rem,finished:false}; }
+  save(); paintTimer();
+}
+function tReset(){ state.timer={running:false,endsAt:null,remain:state.matchMins*60,finished:false}; save(); paintTimer(); }
+function timerTick(){
+  paintTimer();
+  if(!DISPLAY && state.timer.running && timerRemain()<=0 && !state.timer.finished){
+    state.timer={running:false,endsAt:null,remain:0,finished:true}; save(); paintTimer();
+  }
+}
+
+// ============== LIVE SYNC (Supabase realtime broadcast) ==============
+let channel=null, isConnected=false;
+function setConn(ok){
+  isConnected=ok; const el=document.getElementById("conn"); const txt=document.getElementById("connText");
+  el.classList.toggle("ok",ok); el.classList.toggle("bad",!ok);
+  if(ok) txt.textContent = DISPLAY ? "Live · receiving scores" : "Live · clubhouse screen synced";
+  else txt.textContent = "Offline · reconnecting…";
+}
+function serialize(){ return {results:state.results,currentRound:state.currentRound,matchMins:state.matchMins,timer:state.timer,ts:Date.now()}; }
+function pushState(){ try{ if(channel&&isConnected) channel.send({type:"broadcast",event:"state",payload:serialize()}); }catch(e){} }
+function applyRemote(p){ // only the display screen takes orders from the control screen
+  if(!DISPLAY || !p) return;
+  state.results=p.results||{}; state.currentRound=p.currentRound||0; state.matchMins=p.matchMins||12;
+  if(p.timer) state.timer=p.timer;
+  document.getElementById("setMins").value=state.matchMins; cacheLocal(); renderAllViews(); paintTimer();
+}
+async function initSync(){
+  let createClient;
+  try{
+    if(window.supabase && window.supabase.createClient){ createClient=window.supabase.createClient; }
+    else { const mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm"); createClient=mod.createClient; }
+  }catch(e){ setConn(false); setTimeout(initSync,8000); return; } // retry if offline at load
+  let sb; try{ sb=createClient(SUPA_URL,SUPA_KEY,{realtime:{params:{eventsPerSecond:20}}}); }catch(e){ setConn(false); return; }
+  channel=sb.channel(CHANNEL,{config:{broadcast:{self:false}}});
+  channel.on("broadcast",{event:"state"},({payload})=>applyRemote(payload));
+  channel.on("broadcast",{event:"request"},()=>{ if(!DISPLAY) pushState(); }); // control answers a new TV asking for the score
+  channel.subscribe((status)=>{
+    if(status==="SUBSCRIBED"){ setConn(true);
+      if(DISPLAY){ try{ channel.send({type:"broadcast",event:"request",payload:{}}); }catch(e){} }
+      else pushState();
+    } else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){ setConn(false); }
+  });
+  // control re-broadcasts every 5s so the TV always self-heals to the latest score
+  if(!DISPLAY) setInterval(()=>{ if(isConnected) pushState(); },5000);
+}
+
+// ============== TOAST ==============
+let toastT=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1600); }
+
+// ============== WIRE UP ==============
+function setRound(r){ state.currentRound=Math.max(0,Math.min(11,r)); save(); renderAllViews(); tReset(); }
+document.getElementById("prevRound").onclick=()=>setRound(state.currentRound-1);
+document.getElementById("nextRound").onclick=()=>setRound(state.currentRound+1);
+document.getElementById("openDrawer").onclick=openDrawer;
+document.getElementById("closeDrawer").onclick=closeDrawer;
+document.getElementById("doneDrawer").onclick=()=>{ closeDrawer(); toast("Scores saved"); };
+document.getElementById("drawerBg").onclick=closeDrawer;
+document.getElementById("dPrev").onclick=()=>{ drawerRound--; renderEntries(); };
+document.getElementById("dNext").onclick=()=>{ drawerRound++; renderEntries(); };
+document.getElementById("tStart").onclick=tToggle;
+document.getElementById("tReset").onclick=tReset;
+document.getElementById("setMins").onchange=(e)=>{ let v=parseInt(e.target.value,10); if(!v||v<1)v=12; if(v>60)v=60;
+  state.matchMins=v; e.target.value=v; tReset(); };
+document.getElementById("resetAll").onclick=()=>{ if(confirm("Clear ALL scores and start the tournament fresh? This cannot be undone.")){
+  state.results={}; state.currentRound=0; tReset(); renderAllViews(); renderEntries(); save(); toast("All scores cleared"); } };
+document.querySelectorAll(".tab").forEach(tab=>{ tab.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active")); tab.classList.add("active");
+  const w=tab.dataset.tab;
+  document.getElementById("tabRound").style.display=w==="round"?"":"none";
+  document.getElementById("tabAll").style.display=w==="all"?"":"none";
+  document.getElementById("tabPairs").style.display=w==="pairs"?"":"none";
+  if(w==="all") renderAll();
+}; });
+document.addEventListener("keydown",(e)=>{
+  if(DISPLAY || e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight") setRound(state.currentRound+1);
+  else if(e.key==="ArrowLeft") setRound(state.currentRound-1);
+  else if(e.key===" "){ e.preventDefault(); tToggle(); }
+  else if(e.key.toLowerCase()==="s") openDrawer();
+});
+
+// ============== INIT ==============
+if(DISPLAY){ document.body.classList.add("display"); document.getElementById("modeBadge").textContent="Live display"; }
+load();
+document.getElementById("setMins").value=state.matchMins;
+renderRoster(); renderAllViews(); paintTimer();
+setInterval(timerTick,250);
+initSync();
+</script>
+</body>
+</html>
